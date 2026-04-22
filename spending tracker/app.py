@@ -1,9 +1,10 @@
 import pandas as pd
 import plotly.express as px
 import streamlit as st
+from pathlib import Path
 
 
-df = pd.read_csv("transactions.csv")
+df = pd.read_csv(Path(__file__).parent / "transactions.csv")
 df["Date"] = pd.to_datetime(df["Date"])
 df = df.sort_values("Date")
 
@@ -15,6 +16,10 @@ categories = ["All"] + list(df["Category"].unique())
 selected_cat = st.sidebar.selectbox("Filter by Category", categories)
 date_range = st.sidebar.date_input("Date Range", [df["Date"].min(), df["Date"].max()])
 
+if len(date_range) != 2:
+    st.info("Pick an end date to see results.")
+    st.stop()
+
 filtered = df.copy()
 if selected_cat != "All":
     filtered = filtered[filtered["Category"] == selected_cat]
@@ -22,6 +27,10 @@ filtered = filtered[
     (filtered["Date"] >= pd.to_datetime(date_range[0])) &
     (filtered["Date"] <= pd.to_datetime(date_range[1]))
 ]
+
+if filtered.empty:
+    st.warning("No transactions match these filters.")
+    st.stop()
 
 col1, col2, col3 = st.columns(3)
 col1.metric("Total Spent", f"${filtered['Amount'].sum():,.2f}")

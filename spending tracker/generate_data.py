@@ -1,6 +1,7 @@
 import pandas as pd
 import random
 from datetime import datetime, timedelta
+from pathlib import Path
 
 random.seed(42)
 
@@ -37,5 +38,5 @@ for _ in range(200):
 
 df = pd.DataFrame(rows)
 df = df.sort_values("Date").reset_index(drop=True)
-df.to_csv("transactions.csv", index=False)
+df.to_csv(Path(__file__).parent / "transactions.csv", index=False)
 print("transactions.csv created with 200 rows!")
